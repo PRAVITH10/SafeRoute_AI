@@ -1,77 +1,79 @@
 # 🛡️ SafeRoute AI
 
-**Real-time disaster routing intelligence powered by AI**
+**Real-time hazard-aware routing for Bengaluru, powered by AI**
 
-SafeRoute AI closes the gap between traditional navigation systems and ground reality during emergencies. While conventional maps optimize for traffic, SafeRoute AI monitors social media, emergency broadcasts, and real-time reports to detect disasters as they unfold—rerouting drivers before they reach danger zones.
+SafeRoute AI closes the gap between traditional navigation and ground reality during emergencies. While conventional maps optimize for traffic, SafeRoute AI ingests real-time hazard data — fires, floods, accidents, storms, crowd surges, and heavy rainfall — to reroute drivers around danger zones before they reach them.
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-18.2.0-61DAFB?logo=react)](https://reactjs.org/)
-[![Anthropic Claude](https://img.shields.io/badge/Claude-Sonnet_4-8B5CF6?logo=anthropic)](https://www.anthropic.com/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115.0-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss)](https://tailwindcss.com/)
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?logo=leaflet)](https://leafletjs.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 
 ---
 
 ## 🎯 Problem Statement
 
-During the 2023 Lahaina wildfires in Maui, traditional navigation systems directed people toward fire zones. Why? Because empty roads appeared "traffic-free"—the algorithms couldn't distinguish between clear roads and roads empty due to evacuation.
+During the 2023 Lahaina wildfires in Maui, traditional navigation systems directed people toward fire zones. Why? Because empty roads appeared "traffic-free" — the algorithms couldn't distinguish between clear roads and roads empty due to evacuation.
 
-**Climate disasters are accelerating.** Flash floods, wildfires, urban flooding, and infrastructure failures move faster than official alert systems. People on the ground post in real-time—we turn that signal into safe navigation.
+**Climate disasters are accelerating.** Flash floods, wildfires, urban flooding, and infrastructure failures move faster than official alert systems. SafeRoute AI turns real-time hazard data into safe navigation.
 
 ---
 
 ## ✨ Key Features
 
-- **🤖 AI-Powered Alert Parsing**: Uses Claude (Anthropic) to extract structured disaster data from unstructured social media posts
-- **📍 Real-time Geocoding**: Converts location names to coordinates for precise mapping
-- **🗺️ Interactive Map View**: Visualizes disaster zones and dynamic route adjustments using Leaflet
-- **⚡ Live Alert Feed**: Real-time polling mechanism displays active alerts as they're detected
-- **🎮 Demo Simulation**: Pre-built disaster scenarios for presentations and testing
-- **🔄 Automatic Rerouting**: Instantly recalculates safe routes when new threats are detected
-- **🎨 Modern UI**: Clean, responsive interface with severity-based color coding
+- **🗺️ Hazard-Aware Routing** — A\* pathfinding over the OSMnx road graph with risk-weighted edges avoids danger zones automatically
+- **📊 Multi-Source Hazard Data** — Ingests 7 real-time datasets: fires, floods, accidents, storms, crowds, rainfall, and landslides
+- **🔄 Dynamic Risk Weights** — KDTree spatial indexing assigns risk penalties to road segments within 300 m of any hazard
+- **📍 Interactive Map** — Leaflet-based map shows safest vs. direct routes with color-coded risk segments
+- **⚡ Live Alerts Feed** — Real-time alert cards with severity levels and hazard types
+- **📈 Risk Analysis Dashboard** — Overall safety scores, category breakdowns, and trend indicators
+- **🎨 Modern UI** — Tailwind CSS + Radix UI components with a mobile-first device-frame design
+- **🔐 Login Flow** — Login / Sign Up / Create Account pages with route protection
 
 ---
 
 ## 🏗️ Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
+┌──────────────────────────────────────────────────────────────┐
 │                      SAFEROUTE AI SYSTEM                     │
-└─────────────────────────────────────────────────────────────┘
+└──────────────────────────────────────────────────────────────┘
 
-┌──────────────────┐         ┌──────────────────┐
-│  Social Media    │         │  Emergency       │
-│  Posts/Alerts    │────────▶│  Scanner         │
-└──────────────────┘         └──────────────────┘
-                                      │
-                                      ▼
-                          ┌──────────────────────┐
-                          │   FastAPI Backend    │
-                          │  ┌────────────────┐  │
-                          │  │  LLM Parser    │  │◀─── Claude API
-                          │  │  (Claude)      │  │
-                          │  └────────────────┘  │
-                          │  ┌────────────────┐  │
-                          │  │  Geocoder      │  │
-                          │  └────────────────┘  │
-                          │  ┌────────────────┐  │
-                          │  │  Alert Store   │  │
-                          │  └────────────────┘  │
-                          └──────────────────────┘
-                                      │
-                                      ▼ REST API
-                          ┌──────────────────────┐
-                          │   React Frontend     │
-                          │  ┌────────────────┐  │
-                          │  │  Map View      │  │
-                          │  │  (Leaflet)     │  │
-                          │  └────────────────┘  │
-                          │  ┌────────────────┐  │
-                          │  │  Alert Feed    │  │
-                          │  └────────────────┘  │
-                          │  ┌────────────────┐  │
-                          │  │  Simulation    │  │
-                          │  └────────────────┘  │
-                          └──────────────────────┘
+  ┌──────────────────┐
+  │  CSV Datasets    │   fires, floods, accidents, storms,
+  │  (7 sources)     │   crowds, rainfall, landslides
+  └────────┬─────────┘
+           ▼
+  ┌──────────────────────────┐
+  │     FastAPI Backend      │
+  │  ┌────────────────────┐  │
+  │  │  Data Service      │  │ ◀── pandas loading + risk scoring
+  │  │  (data_service.py) │  │
+  │  └────────────────────┘  │
+  │  ┌────────────────────┐  │
+  │  │  Routing Service   │  │ ◀── OSMnx graph + A* + KDTree
+  │  │  (routing_service) │  │
+  │  └────────────────────┘  │
+  └────────────┬─────────────┘
+               │ REST API
+               ▼
+  ┌──────────────────────────┐
+  │   React + Vite Frontend  │
+  │  ┌────────────────────┐  │
+  │  │  MapView (Leaflet) │  │
+  │  └────────────────────┘  │
+  │  ┌────────────────────┐  │
+  │  │  Live Alerts Panel │  │
+  │  └────────────────────┘  │
+  │  ┌────────────────────┐  │
+  │  │  Risk Analysis     │  │
+  │  └────────────────────┘  │
+  │  ┌────────────────────┐  │
+  │  │  Route Results     │  │
+  │  └────────────────────┘  │
+  └──────────────────────────┘
 ```
 
 ---
@@ -81,153 +83,132 @@ During the 2023 Lahaina wildfires in Maui, traditional navigation systems direct
 ### Prerequisites
 
 - **Python 3.9+**
-- **Node.js 16+** & npm
-- **Anthropic API Key** ([Get one here](https://console.anthropic.com/))
+- **Node.js 18+** & npm
+- ~1 GB disk space (for the Bengaluru road graph cache)
 
 ### 1️⃣ Clone the Repository
 
-```powershell
+```bash
 git clone https://github.com/yourusername/SafeRoute_AI.git
-cd SafeRoute_AI\saferoute-ai
+cd SafeRoute_AI/saferoute-ai
 ```
 
 ### 2️⃣ Backend Setup
 
-```powershell
+```bash
 cd backend
 
 # Create virtual environment
 python -m venv venv
-.\venv\Scripts\Activate.ps1
+source venv/bin/activate        # Linux/macOS
+# .\venv\Scripts\Activate.ps1   # Windows PowerShell
 
 # Install dependencies
 pip install -r requirements.txt
-
-# Configure environment
-# Create .env file with:
-# ANTHROPIC_API_KEY=your_api_key_here
 
 # Start the server
 uvicorn main:app --reload
 ```
 
-Backend will run at **http://localhost:8000**
+> The first launch downloads the Bengaluru road network via OSMnx (~1 min). Subsequent starts use the disk cache at `backend/cache/bangalore_graph.pkl`.
+
+Backend runs at **http://localhost:8000**
 
 ### 3️⃣ Frontend Setup
 
-```powershell
-cd ..\frontend
+```bash
+cd ../frontend
 
 # Install dependencies
 npm install
 
-# Start React app
-npm start
+# Start dev server
+npm run dev
 ```
 
-Frontend will run at **http://localhost:3000**
+Frontend runs at **http://localhost:5173**
 
 ---
 
 ## 📖 API Documentation
 
 ### Base URL
+
 ```
 http://localhost:8000/api
 ```
 
 ### Endpoints
 
-#### `POST /api/parse-alert`
-Parse raw text and create a structured alert with coordinates.
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET`  | `/api/health` | Server health check (ready / loading / error) |
+| `GET`  | `/api/status` | Detailed status: data points, risk points, graph nodes/edges |
+| `POST` | `/api/route` | Compute safest + direct route between two coordinates |
+| `GET`  | `/api/hazards?limit=50` | Fetch active hazard markers for the map |
+| `GET`  | `/api/alerts?limit=20` | Fetch live alert cards |
+| `GET`  | `/api/risk-analysis` | Overall safety score, category metrics, hazard counts |
+| `POST` | `/api/route/update` | Reload datasets, recalculate risk weights, and reroute |
 
-**Request Body:**
+### Example — Compute Route
+
+**`POST /api/route`**
+
 ```json
 {
-  "text": "URGENT: Bridge collapse on MG Road near Trinity Circle!",
-  "source": "Twitter @BangaloreTraffic"
+  "source_lat": 12.9352,
+  "source_lng": 77.6245,
+  "dest_lat": 12.9698,
+  "dest_lng": 77.7500
 }
 ```
 
 **Response:**
+
 ```json
 {
-  "id": 1709123456789,
-  "event_type": "collapse",
-  "location": "MG Road",
-  "severity": "critical",
-  "radius_km": 0.8,
-  "confidence": 0.95,
-  "lat": 12.9756,
-  "lng": 77.6099,
-  "original_text": "URGENT: Bridge collapse...",
-  "source": "Twitter @BangaloreTraffic"
+  "safest_route": [[12.935, 77.624], [12.940, 77.630]],
+  "direct_route": [[12.935, 77.624], [12.938, 77.628]],
+  "distance_km": 14.2,
+  "direct_distance_km": 12.8,
+  "eta_minutes": 28,
+  "safety_score": 87.5,
+  "direct_safety_score": 62.3,
+  "max_edge_risk": 0.45,
+  "risk_segments": [],
+  "total_nodes": 312
 }
 ```
-
-#### `POST /api/simulate`
-Trigger a pre-built demo alert (1, 2, or 3).
-
-**Request Body:**
-```json
-{
-  "alert_id": 1
-}
-```
-
-#### `GET /api/active-alerts`
-Fetch all currently active disaster alerts.
-
-**Response:**
-```json
-[
-  {
-    "id": 1709123456789,
-    "event_type": "fire",
-    "location": "Outer Ring Road",
-    "severity": "critical",
-    "lat": 12.9352,
-    "lng": 77.6245
-  }
-]
-```
-
-#### `POST /api/clear-alerts`
-Reset all alerts (useful for demos).
-
----
-
-## 🎮 Demo Mode
-
-SafeRoute AI includes a built-in simulation panel for presentations:
-
-1. **Start both backend and frontend**
-2. **Click "RESET DEMO"** to clear all alerts and reset the route
-3. **Click Alert Buttons** (1, 2, 3) to simulate disasters:
-   - **Alert 1**: Bridge collapse on MG Road
-   - **Alert 2**: Wildfire crossing Outer Ring Road
-   - **Alert 3**: Flash flood at Silk Board underpass
-
-Watch the map automatically reroute around danger zones in real-time!
-
-See [`docs/DEMO_SCRIPT.md`](saferoute-ai/docs/DEMO_SCRIPT.md) for the full presentation script.
 
 ---
 
 ## 🛠️ Technology Stack
 
 ### Backend
-- **FastAPI** — High-performance Python web framework
-- **Anthropic Claude Sonnet 4** — LLM for natural language parsing
-- **Pydantic** — Data validation and serialization
-- **Uvicorn** — ASGI server
-- **Python-dotenv** — Environment configuration
+
+| Technology | Purpose |
+|------------|---------|
+| **FastAPI** | High-performance async Python web framework |
+| **OSMnx** | Downloads & caches the OpenStreetMap road graph |
+| **NetworkX** | A\* pathfinding with custom risk-weighted edges |
+| **scikit-learn / SciPy** | KDTree spatial indexing for hazard proximity |
+| **pandas** | CSV dataset loading and risk scoring |
+| **Pydantic** | Request/response validation |
+| **Uvicorn** | ASGI server |
 
 ### Frontend
-- **React 18** — Component-based UI
-- **Leaflet + React-Leaflet** — Interactive mapping
-- **Axios** — HTTP client
-- **CSS3** — Modern styling with animations
+
+| Technology | Purpose |
+|------------|---------|
+| **React 19** | Component-based UI with hooks |
+| **TypeScript** | Type-safe development |
+| **Vite 6** | Lightning-fast HMR and build |
+| **Tailwind CSS 4** | Utility-first styling with custom theme |
+| **Leaflet + React-Leaflet** | Interactive map with route polylines |
+| **Radix UI** | Accessible, unstyled UI primitives |
+| **Recharts** | Data visualization for risk analysis |
+| **React Router 7** | Client-side routing (Login → Location → Results) |
+| **Lucide React** | Icon library |
 
 ---
 
@@ -236,86 +217,89 @@ See [`docs/DEMO_SCRIPT.md`](saferoute-ai/docs/DEMO_SCRIPT.md) for the full prese
 ```
 saferoute-ai/
 ├── backend/
-│   ├── main.py                 # FastAPI app entry point
-│   ├── requirements.txt        # Python dependencies
-│   ├── routes/
-│   │   ├── __init__.py
-│   │   └── alerts.py           # Alert endpoints
-│   ├── services/
-│   │   ├── __init__.py
-│   │   ├── llm_parser.py       # Claude integration
-│   │   └── geocoder.py         # Location to coordinates
-│   └── models/
-│       ├── __init__.py
-│       └── alert.py            # Pydantic schemas
+│   ├── main.py                    # FastAPI app + endpoints
+│   ├── requirements.txt           # Python dependencies
+│   ├── cache/                     # Cached road graph (.pkl)
+│   └── services/
+│       ├── data_service.py        # CSV loading, risk scoring, hazard/alert builders
+│       └── routing_service.py     # OSMnx graph, KDTree risk weights, A* routing
 ├── frontend/
-│   ├── package.json
-│   ├── public/
-│   │   └── index.html
-│   └── src/
-│       ├── App.jsx             # Main React component
-│       ├── index.js            # React entry point
+│   ├── index.html                 # HTML entry point
+│   ├── package.json               # npm dependencies
+│   ├── tsconfig.json              # TypeScript config
+│   ├── vite.config.ts             # Vite + Tailwind CSS plugin
+│   ├── styles/
+│   │   ├── fonts.css              # Custom font imports
+│   │   ├── index.css              # Global styles
+│   │   ├── tailwind.css           # Tailwind directives
+│   │   └── theme.css              # CSS variables and theming
+│   └── app/
+│       ├── App.tsx                # Router: Login → Location → Results
+│       ├── main.tsx               # React entry point
 │       ├── components/
-│       │   ├── AlertFeed.jsx   # Live alert cards
-│       │   ├── Header.jsx      # Top navigation
-│       │   ├── MapView.jsx     # Leaflet map
-│       │   └── SimulatePanel.jsx # Demo controls
-│       ├── data/
-│       │   ├── demoAlerts.js   # Pre-built scenarios
-│       │   └── routes.js       # Route polylines
-│       ├── styles/
-│       │   └── global.css      # App-wide styles
-│       └── utils/
-│           └── api.js          # Backend API calls
+│       │   ├── MapView.tsx        # Leaflet map with route overlays
+│       │   ├── HomeMapScreen.tsx  # Home map with hazard markers
+│       │   ├── LiveAlertsPanel.tsx # Real-time alert cards
+│       │   ├── AlertsPanelScreen.tsx # Alerts overview screen
+│       │   ├── RiskAnalysisPanel.tsx # Safety metrics dashboard
+│       │   ├── RouteResultsScreen.tsx # Route comparison view
+│       │   ├── DeviceFrame.tsx    # Mobile device frame wrapper
+│       │   ├── ui/               # Radix-based reusable UI components
+│       │   └── figma/            # Design reference components
+│       ├── pages/
+│       │   ├── LoginPage.tsx      # Login / Sign Up / Create Account
+│       │   ├── LocationPage.tsx   # Source & destination selection
+│       │   └── RouteResultsPage.tsx # Map + route results
+│       └── services/
+│           └── api.ts             # Backend API client (typed)
+├── data/
+│   ├── accidents_bengaluru.csv
+│   ├── crowded_bengaluru.csv
+│   ├── fire_bengaluru.csv
+│   ├── floods_bengaluru.csv
+│   ├── landslides_bengaluru.csv
+│   ├── rainfall_bengaluru.csv
+│   └── storms_bengaluru.csv
 └── docs/
-    └── DEMO_SCRIPT.md          # Presentation guide
+    └── DEMO_SCRIPT.md             # 3-minute presentation guide
 ```
 
 ---
 
-## 🔧 Configuration
+## 🎮 Demo Mode
 
-### Backend Environment Variables
+SafeRoute AI ships with 20 pre-configured Bengaluru locations for quick demos:
 
-Create a `.env` file in the `backend/` directory:
+1. **Start both backend and frontend**
+2. **Login** on the landing page
+3. **Select source & destination** from the dropdown (e.g., Koramangala → Whitefield)
+4. **View the results** — safest route (green) vs. direct route (red) on the map
+5. **Check the alerts panel** for active hazard warnings
+6. **Review risk analysis** for safety scores and category breakdowns
 
-```env
-ANTHROPIC_API_KEY=your_api_key_here
-```
-
-### Adding New Locations
-
-Edit `backend/services/geocoder.py` to add locations for your demo area:
-
-```python
-LOCATION_MAP = {
-    "your location name": (latitude, longitude),
-    # Example:
-    "times square": (40.7580, -73.9855),
-}
-```
+See [`docs/DEMO_SCRIPT.md`](saferoute-ai/docs/DEMO_SCRIPT.md) for the full 3-minute presentation script.
 
 ---
 
 ## 🎯 Use Cases
 
-- **Emergency Services**: Rapid rerouting during natural disasters
-- **Delivery Fleets**: Avoid disrupted routes in real-time
-- **Public Transit**: Dynamic route adjustments for buses
-- **Ride-sharing**: Protect drivers from entering danger zones
-- **Event Planning**: Navigate around protests, closures, fires
+- **Emergency Services** — Rapid rerouting during natural disasters
+- **Delivery Fleets** — Avoid disrupted routes in real-time
+- **Public Transit** — Dynamic route adjustments for buses
+- **Ride-sharing** — Protect drivers from entering danger zones
+- **Commuters** — Safer daily navigation through hazard-prone areas
 
 ---
 
 ## 🚧 Roadmap
 
-- [ ] Integration with Twitter/X API for live feeds
+- [ ] Live social media feed integration (Twitter/X API)
 - [ ] Multi-source alert aggregation (police scanners, emergency broadcasts)
+- [ ] WebSocket support for instant push notifications
 - [ ] Mobile app (React Native)
 - [ ] User-submitted reports with photo verification
-- [ ] Historical disaster data analysis
+- [ ] Historical disaster data analysis and heatmaps
 - [ ] Multi-city support with automatic geocoding
-- [ ] WebSocket support for instant push notifications
 - [ ] Route confidence scoring
 
 ---
@@ -326,7 +310,7 @@ Contributions are welcome! Please follow these steps:
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'feat: Add AmazingFeature'`)
+3. Commit your changes (`git commit -m 'feat: add AmazingFeature'`)
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
@@ -334,38 +318,21 @@ Contributions are welcome! Please follow these steps:
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 👥 Team
-
-Built with ❤️ by the SafeRoute AI team for creating safer navigation in emergency situations.
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
 ---
 
 ## 🙏 Acknowledgments
 
-- **Anthropic** for Claude API access
-- **OpenStreetMap** contributors for map data
-- **Leaflet** for the mapping library
+- **OpenStreetMap** contributors for road network data
+- **OSMnx** by Geoff Boeing for graph extraction
+- **Leaflet** for the interactive mapping library
 - Inspired by real-world incidents where better routing could have saved lives
-
----
-
-## 📞 Contact
-
-For questions, suggestions, or collaborations:
-
-- **GitHub Issues**: [Report bugs or request features](https://github.com/yourusername/SafeRoute_AI/issues)
-- **Email**: your.email@example.com
 
 ---
 
 <div align="center">
 
 **🌍 Making navigation safer, one route at a time.**
-
-[Demo](https://yourdemo.com) • [Documentation](https://docs.saferoute.ai) • [Report Bug](https://github.com/yourusername/SafeRoute_AI/issues)
 
 </div>
