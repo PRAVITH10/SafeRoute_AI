@@ -1,0 +1,29 @@
+@import './fonts.css';
+@import './tailwind.css';
+@import './theme.css';
+
+/* Leaflet customizations */
+.leaflet-container {
+  background: #1a1f2e;
+  font-family: inherit;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+.leaflet-popup-content {
+  margin: 12px 16px;
+}
+
+.custom-hazard-marker,
+.custom-start-marker,
+.custom-end-marker {
+  background: transparent;
+  border: none;
+}
+
+.leaflet-tile {
+  filter: saturate(0.9);
+}
